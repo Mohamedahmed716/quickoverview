@@ -462,7 +462,8 @@
         <nav class="quick-links">
           <a href="#overview">Overview Table</a>
           <a href="#study-notes">General Notes</a>
-          <a href="#rb-insert-notes">RB Tree Insert Notes</a>
+          <a href="#rb-insert-notes">RB Trees</a>
+          <a href="#augmentation-notes">Augmented Data Structures</a>
           <a href="#java-implementations">Java Code</a>
         </nav>
       </div>
@@ -592,14 +593,23 @@
 
     <section class="section" id="rb-insert-notes">
       <div class="section-header">
-        <h2>Red-Black Tree Insertion Cases</h2>
-        <p>A compact study section for the three RB-INSERT fix-up cases from the lecture.</p>
+        <h2>Red-Black Tree Properties & Insertion</h2>
+        <p>Core properties and the three RB-INSERT fix-up cases from Lecture 5.</p>
       </div>
 
       <div class="notes-grid">
         <div class="note-card">
-          <h3>Setup & Properties</h3>
-          <p>Every node is red or black, root/NILs are black, red nodes cannot have red parents, and every path from a node to descendant NILs has the same black-height.</p>
+          <h3>Red-Black Properties</h3>
+          <ol style="margin: 8px 0 0; padding-left: 20px; font-size: 0.95rem; color: var(--muted);">
+            <li>Every node is either red or black.</li>
+            <li>The root and leaves (NIL's) are black.</li>
+            <li>If a node is red, then its parent is black.</li>
+            <li>All simple paths from any node to a descendant leaf have the same black-height.</li>
+          </ol>
+        </div>
+        <div class="note-card">
+          <h3>Complexity Bounds</h3>
+          <p>A red-black tree with n keys has height h ≤ 2 log(n+1). Queries (SEARCH, MIN, MAX) and modifications (INSERT, DELETE) take O(log n) time. Rotations take O(1) time.</p>
         </div>
         <div class="note-card">
           <h3>The Violation</h3>
@@ -620,6 +630,36 @@
         <div class="note-card">
           <h3>Memory trick</h3>
           <p>Red uncle → recolor and go up. Black uncle + bent shape → rotate to straighten. Black uncle + straight shape → recolor and rotate.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="augmentation-notes">
+      <div class="section-header">
+        <h2>Data Structure Augmentation</h2>
+        <p>Dynamic Order Statistics and Interval Trees from Lecture 6.</p>
+      </div>
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>Methodology</h3>
+          <ol style="margin: 8px 0 0; padding-left: 20px; font-size: 0.95rem; color: var(--muted);">
+            <li>Choose an underlying data structure.</li>
+            <li>Determine additional info to store.</li>
+            <li>Verify info can be maintained during modifications.</li>
+            <li>Develop new dynamic-set operations.</li>
+          </ol>
+        </div>
+        <div class="note-card">
+          <h3>Dynamic Order Statistics</h3>
+          <p>Augment an RB tree by storing the <code>size</code> in each node: <code>size[x] = size[left[x]] + size[right[x]] + 1</code>. Allows finding the i-th smallest element and rank in O(log n) time.</p>
+        </div>
+        <div class="note-card">
+          <h3>Interval Trees</h3>
+          <p>Maintains dynamic intervals using an RB tree keyed on the low endpoint. Augments each node <code>x</code> with <code>m[x]</code>, the maximum high endpoint in its subtree.</p>
+        </div>
+        <div class="note-card">
+          <h3>Interval Search</h3>
+          <p>INTERVAL-SEARCH finds an overlapping interval safely in O(log n) time by checking if <code>low[i] ≤ m[left[x]]</code>. Finding all k overlapping intervals takes O(k log n) time.</p>
         </div>
       </div>
     </section>
