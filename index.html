@@ -4,55 +4,80 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sorting Algorithms Study Guide</title>
+  
+  <!-- Prism.js for Java Syntax Highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: rgba(17, 24, 39, 0.82);
-      --panel-2: rgba(30, 41, 59, 0.72);
-      --text: #e5eefc;
-      --muted: #9fb0d1;
-      --accent: #60a5fa;
+      /* Refined Dark Theme Palette */
+      --bg: #0f172a;
+      --panel: rgba(30, 41, 59, 0.7);
+      --panel-2: rgba(51, 65, 85, 0.5);
+      --panel-hover: rgba(51, 65, 85, 0.8);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
       --accent-2: #34d399;
-      --border: rgba(148, 163, 184, 0.18);
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      --code-bg: #0a0f1d;
-      --chip: rgba(96, 165, 250, 0.14);
-      --good: #10b981;
-      --bad: #f87171;
-      --warn: #fbbf24;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-highlight: rgba(56, 189, 248, 0.4);
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+      --shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+      --code-bg: #1e293b;
+      --chip: rgba(56, 189, 248, 0.1);
+      
+      /* Status Colors */
+      --good-bg: rgba(16, 185, 129, 0.15);
+      --good-text: #6ee7b7;
+      --bad-bg: rgba(239, 68, 68, 0.15);
+      --bad-text: #fca5a5;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-text: #fcd34d;
     }
 
     * { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html { 
+      scroll-behavior: smooth; 
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted) var(--bg);
+    }
 
     body {
       margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(96, 165, 250, 0.18), transparent 26%),
-        radial-gradient(circle at top right, rgba(52, 211, 153, 0.12), transparent 22%),
-        linear-gradient(160deg, #07101f 0%, #0b1020 45%, #111827 100%);
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.05) 0%, transparent 40%);
+      background-attachment: fixed;
       min-height: 100vh;
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Custom Scrollbar for Webkit */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
     .container {
-      width: min(1180px, calc(100% - 32px));
+      width: min(1200px, calc(100% - 32px));
       margin: 0 auto;
     }
 
-    .hero {
-      padding: 56px 0 32px;
-    }
+    /* Hero Section */
+    .hero { padding: 60px 0 40px; }
 
     .hero-card {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.72));
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      border-radius: 28px;
-      padding: 40px;
+      border-radius: 24px;
+      padding: 48px;
       position: relative;
       overflow: hidden;
     }
@@ -60,10 +85,10 @@
     .hero-card::after {
       content: "";
       position: absolute;
-      inset: auto -80px -80px auto;
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, rgba(96, 165, 250, 0.22), transparent 62%);
+      inset: auto -50px -50px auto;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.15), transparent 70%);
       pointer-events: none;
     }
 
@@ -72,255 +97,353 @@
       align-items: center;
       gap: 8px;
       background: var(--chip);
-      color: #bfdbfe;
-      padding: 8px 14px;
+      color: var(--accent);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 14px;
-      border: 1px solid rgba(96, 165, 250, 0.2);
-      margin-bottom: 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border-highlight);
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
     }
 
     h1 {
-      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
       line-height: 1.1;
-      margin: 0 0 12px;
+      margin: 0 0 16px;
       letter-spacing: -0.03em;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .subtitle {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       color: var(--muted);
-      max-width: 780px;
-      margin: 0 0 24px;
+      max-width: 800px;
+      margin: 0 0 32px;
     }
 
     .quick-links {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-top: 18px;
+      position: relative;
+      z-index: 10;
     }
 
     .quick-links a {
       text-decoration: none;
       color: var(--text);
-      background: rgba(148, 163, 184, 0.08);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 14px;
-      transition: 0.2s ease;
-      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      font-size: 0.95rem;
+      backdrop-filter: blur(5px);
     }
 
     .quick-links a:hover {
       transform: translateY(-2px);
-      border-color: rgba(96, 165, 250, 0.45);
-      background: rgba(96, 165, 250, 0.12);
+      border-color: var(--border-highlight);
+      background: var(--chip);
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
     }
 
+    /* Sections */
     .section {
-      margin: 28px 0;
+      margin: 40px 0;
       background: var(--panel);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 24px;
       box-shadow: var(--shadow);
-      padding: 28px;
+      padding: 32px;
     }
 
     .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 24px;
     }
 
     .section h2 {
-      margin: 0;
-      font-size: 1.65rem;
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .section p {
-      margin: 6px 0 0;
+      margin: 0;
       color: var(--muted);
+      font-size: 1.05rem;
     }
 
+    /* Table */
     .table-wrap {
       overflow-x: auto;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1px solid var(--border);
+      background: var(--code-bg);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 980px;
-      background: rgba(15, 23, 42, 0.6);
+      min-width: 800px;
     }
 
     thead th {
-      position: sticky;
-      top: 0;
-      background: rgba(15, 23, 42, 0.98);
-      color: #dbeafe;
-      font-size: 0.95rem;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
+      padding: 16px;
+      border-bottom: 2px solid var(--border);
+      text-align: left;
     }
 
     th, td {
-      text-align: left;
-      padding: 16px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      vertical-align: top;
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background-color 0.2s;
     }
 
     tbody tr:hover {
-      background: rgba(96, 165, 250, 0.06);
+      background: rgba(255, 255, 255, 0.03);
     }
 
+    /* Status Pills */
     .pill {
-      display: inline-block;
-      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
     }
 
-    .yes { background: rgba(16, 185, 129, 0.14); color: #86efac; }
-    .no { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
-    .maybe { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
+    .yes { background: var(--good-bg); color: var(--good-text); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .no { background: var(--bad-bg); color: var(--bad-text); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .maybe { background: var(--warn-bg); color: var(--warn-text); border: 1px solid rgba(245, 158, 11, 0.2); }
 
+    /* Notes Grid */
     .notes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
     }
 
     .note-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(148, 163, 184, 0.4);
+      background: var(--panel-hover);
+      box-shadow: var(--shadow-hover);
     }
 
     .note-card h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: var(--accent);
     }
 
     .note-card p {
       margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
+      line-height: 1.5;
     }
 
+    /* Code Layout & Sidebar */
     .code-layout {
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
-      gap: 22px;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
       align-items: start;
     }
 
     .sidebar {
       position: sticky;
-      top: 18px;
-      background: rgba(15, 23, 42, 0.72);
+      top: 24px;
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 20px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
     }
 
     .sidebar h3 {
-      margin: 4px 8px 12px;
-      font-size: 1rem;
+      margin: 0 0 16px 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
     }
 
     .sidebar a {
       display: block;
       color: var(--text);
       text-decoration: none;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
       margin: 4px 0;
       font-size: 0.95rem;
-      transition: 0.2s ease;
+      transition: all 0.2s ease;
       border: 1px solid transparent;
     }
 
     .sidebar a:hover {
-      background: rgba(96, 165, 250, 0.08);
-      border-color: rgba(96, 165, 250, 0.2);
+      background: var(--chip);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.2);
     }
 
     .code-group {
       display: grid;
-      gap: 18px;
+      gap: 24px;
     }
 
     .code-card {
-      background: rgba(15, 23, 42, 0.72);
+      background: var(--code-bg);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
     .code-card-header {
       display: flex;
-      justify-content: space-between;
-      gap: 16px;
+      flex-wrap: wrap;
       align-items: center;
-      padding: 16px 18px;
-      background: rgba(30, 41, 59, 0.72);
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.6);
       border-bottom: 1px solid var(--border);
     }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+      margin-right: 8px;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
 
     .code-card-header h3 {
       margin: 0;
       font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
     }
 
     .code-card-header span {
+      margin-left: auto;
       color: var(--muted);
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Override Prism background to match theme */
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 20px !important;
+      background: transparent !important;
       font-size: 0.9rem;
+      line-height: 1.6;
     }
-
-    pre {
-      margin: 0;
-      padding: 18px;
-      overflow-x: auto;
-      background: var(--code-bg);
-      color: #dbeafe;
-      font-size: 0.92rem;
-      line-height: 1.55;
+    
+    code[class*="language-"] {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace !important;
     }
-
-    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
 
     .footer {
       text-align: center;
       color: var(--muted);
-      padding: 20px 0 48px;
+      padding: 40px 0;
       font-size: 0.95rem;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
     }
 
+    /* Responsive Adjustments */
     @media (max-width: 960px) {
+      .hero-card { padding: 32px 24px; }
+      .section { padding: 24px; }
+      
       .code-layout {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
       }
 
+      /* Transform sidebar into a sticky horizontal scroll menu */
       .sidebar {
-        position: static;
+        position: sticky;
+        top: 16px;
+        z-index: 50;
+        display: flex;
+        flex-direction: row;
+        padding: 12px;
+        gap: 8px;
+        max-height: none;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: rgba(30, 41, 59, 0.85);
+        backdrop-filter: blur(12px);
       }
+      
+      /* Hide scrollbar for cleaner look on mobile */
+      .sidebar::-webkit-scrollbar { display: none; }
+      .sidebar { -ms-overflow-style: none; scrollbar-width: none; }
 
-      .hero-card, .section {
-        padding: 22px;
+      .sidebar h3 { display: none; }
+
+      .sidebar a {
+        margin: 0;
+        padding: 8px 16px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border);
       }
+      
+      .code-card-header span {
+        margin-left: 0;
+        width: 100%;
+        margin-top: 4px;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      h1 { font-size: 2rem; }
+      .quick-links { flex-direction: column; }
+      .quick-links a { text-align: center; }
+      .notes-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -328,25 +451,27 @@
   <div class="container">
     <header class="hero">
       <div class="hero-card">
-        <div class="eyebrow">Sorting Algorithms • Java • Study Website</div>
+        <div class="eyebrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          Sorting Algorithms • Java • Study Website
+        </div>
         <h1>Sorting Algorithms Reference</h1>
         <p class="subtitle">
           A structured study page with complexity analysis, stability, in-place status, and ready-to-use Java implementations for the main sorting algorithms.
         </p>
         <nav class="quick-links">
           <a href="#overview">Overview Table</a>
-          <a href="#notes">Quick Notes</a>
-          <a href="#codes">Java Codes</a>
+          <a href="#study-notes">General Notes</a>
+          <a href="#rb-insert-notes">RB Tree Insert Notes</a>
+          <a href="#java-implementations">Java Code</a>
         </nav>
       </div>
     </header>
 
     <section class="section" id="overview">
       <div class="section-header">
-        <div>
-          <h2>Sorting Algorithms Comparison Table</h2>
-          <p>Best, average, worst case, stability, in-place property, and the main idea of each algorithm.</p>
-        </div>
+        <h2>Sorting Algorithms Comparison Table</h2>
+        <p>Best, average, worst case, stability, in-place property, and the main idea of each algorithm.</p>
       </div>
 
       <div class="table-wrap">
@@ -433,21 +558,18 @@
               <td>O(d(n + k))</td>
               <td><span class="pill maybe">Depends</span></td>
               <td><span class="pill no">No</span></td>
-              <td>Sort by one digit at a time using a stable inner sorting algorithm, usually from least significant digit to most significant digit.</td>
+              <td>Sort by one digit at a time using a stable inner sorting algorithm, usually from least significant digit.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="section" id="notes">
+    <section class="section" id="study-notes">
       <div class="section-header">
-        <div>
-          <h2>Quick Study Notes</h2>
-          <p>Fast reminders that help while revising for quizzes and exams.</p>
-        </div>
+        <h2>General Study Notes</h2>
+        <p>Key concepts to remember for examinations and interviews.</p>
       </div>
-
       <div class="notes-grid">
         <div class="note-card">
           <h3>Stable sorts</h3>
@@ -468,12 +590,44 @@
       </div>
     </section>
 
-    <section class="section" id="codes">
+    <section class="section" id="rb-insert-notes">
       <div class="section-header">
-        <div>
-          <h2>Java Implementations</h2>
-          <p>Organized by algorithm so it is easy to study, copy, and compare.</p>
+        <h2>Red-Black Tree Insertion Cases</h2>
+        <p>A compact study section for the three RB-INSERT fix-up cases from the lecture.</p>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>Setup & Properties</h3>
+          <p>Every node is red or black, root/NILs are black, red nodes cannot have red parents, and every path from a node to descendant NILs has the same black-height.</p>
         </div>
+        <div class="note-card">
+          <h3>The Violation</h3>
+          <p>After normal BST insertion, color the new node red. The main possible violation is that the new red node may have a red parent.</p>
+        </div>
+        <div class="note-card">
+          <h3>Case 1: Red Uncle</h3>
+          <p>Recolor the parent and uncle black, recolor the grandparent red, and move the fixing process up to the grandparent.</p>
+        </div>
+        <div class="note-card">
+          <h3>Case 2: Inner Child</h3>
+          <p>If the new node is a right child of a left parent (or left of right), do one rotation on the parent to transform it into Case 3.</p>
+        </div>
+        <div class="note-card">
+          <h3>Case 3: Outer Child</h3>
+          <p>Recolor the parent black and the grandparent red, then rotate around the grandparent. This fixes the red-red violation locally.</p>
+        </div>
+        <div class="note-card">
+          <h3>Memory trick</h3>
+          <p>Red uncle → recolor and go up. Black uncle + bent shape → rotate to straighten. Black uncle + straight shape → recolor and rotate.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="java-implementations">
+      <div class="section-header">
+        <h2>Java Implementations</h2>
+        <p>Organized by algorithm so it is easy to study, copy, and compare.</p>
       </div>
 
       <div class="code-layout">
@@ -485,7 +639,7 @@
           <a href="#merge-code">Merge Sort</a>
           <a href="#quick-code">Quicksort</a>
           <a href="#random-quick-code">Randomized Quicksort</a>
-          <a href="#dup-quick-code">Quicksort with Duplicates</a>
+          <a href="#dup-quick-code">Quicksort (Duplicates)</a>
           <a href="#heap-code">Heapsort</a>
           <a href="#counting-code">Counting Sort</a>
           <a href="#radix-code">Radix Sort</a>
@@ -494,15 +648,18 @@
         <div class="code-group">
           <article class="code-card" id="insertion-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Insertion Sort</h3>
-              <span>Best for small or nearly sorted arrays</span>
+              <span>Best for small/nearly sorted</span>
             </div>
-            <pre><code>public static void insertionSort(int[] arr) {
-    for (int i = 1; i &lt; arr.length; i++) {
+            <pre><code class="language-java">public static void insertionSort(int[] arr) {
+    for (int i = 1; i < arr.length; i++) {
         int key = arr[i];
         int j = i - 1;
 
-        while (j &gt;= 0 &amp;&amp; arr[j] &gt; key) {
+        while (j >= 0 && arr[j] > key) {
             arr[j + 1] = arr[j];
             j--;
         }
@@ -514,17 +671,20 @@
 
           <article class="code-card" id="selection-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Selection Sort</h3>
               <span>Simple but always quadratic</span>
             </div>
-            <pre><code>public static void selectionSort(int[] arr) {
+            <pre><code class="language-java">public static void selectionSort(int[] arr) {
     int n = arr.length;
 
-    for (int i = 0; i &lt; n - 1; i++) {
+    for (int i = 0; i < n - 1; i++) {
         int minIndex = i;
 
-        for (int j = i + 1; j &lt; n; j++) {
-            if (arr[j] &lt; arr[minIndex]) {
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIndex]) {
                 minIndex = j;
             }
         }
@@ -536,18 +696,21 @@
 
           <article class="code-card" id="bubble-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Bubble Sort</h3>
-              <span>Uses an early-stop flag for the best case</span>
+              <span>Uses an early-stop flag</span>
             </div>
-            <pre><code>public static void bubbleSort(int[] arr) {
+            <pre><code class="language-java">public static void bubbleSort(int[] arr) {
     int n = arr.length;
     boolean swapped;
 
-    for (int i = 0; i &lt; n - 1; i++) {
+    for (int i = 0; i < n - 1; i++) {
         swapped = false;
 
-        for (int j = 0; j &lt; n - 1 - i; j++) {
-            if (arr[j] &gt; arr[j + 1]) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (arr[j] > arr[j + 1]) {
                 swap(arr, j, j + 1);
                 swapped = true;
             }
@@ -562,15 +725,18 @@
 
           <article class="code-card" id="merge-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Merge Sort</h3>
               <span>Divide, sort, merge</span>
             </div>
-            <pre><code>public static void mergeSort(int[] arr) {
+            <pre><code class="language-java">public static void mergeSort(int[] arr) {
     mergeSort(arr, 0, arr.length - 1);
 }
 
 private static void mergeSort(int[] arr, int left, int right) {
-    if (left &gt;= right) {
+    if (left >= right) {
         return;
     }
 
@@ -584,23 +750,23 @@ private static void merge(int[] arr, int left, int mid, int right) {
     int[] temp = new int[right - left + 1];
     int i = left, j = mid + 1, k = 0;
 
-    while (i &lt;= mid &amp;&amp; j &lt;= right) {
-        if (arr[i] &lt;= arr[j]) {
+    while (i <= mid && j <= right) {
+        if (arr[i] <= arr[j]) {
             temp[k++] = arr[i++];
         } else {
             temp[k++] = arr[j++];
         }
     }
 
-    while (i &lt;= mid) {
+    while (i <= mid) {
         temp[k++] = arr[i++];
     }
 
-    while (j &lt;= right) {
+    while (j <= right) {
         temp[k++] = arr[j++];
     }
 
-    for (int x = 0; x &lt; temp.length; x++) {
+    for (int x = 0; x < temp.length; x++) {
         arr[left + x] = temp[x];
     }
 }</code></pre>
@@ -608,15 +774,18 @@ private static void merge(int[] arr, int left, int mid, int right) {
 
           <article class="code-card" id="quick-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Standard Quicksort</h3>
               <span>Lomuto-style partition</span>
             </div>
-            <pre><code>public static void quickSort(int[] arr) {
+            <pre><code class="language-java">public static void quickSort(int[] arr) {
     quickSort(arr, 0, arr.length - 1);
 }
 
 private static void quickSort(int[] arr, int low, int high) {
-    if (low &lt; high) {
+    if (low < high) {
         int pivotIndex = partition(arr, low, high);
         quickSort(arr, low, pivotIndex - 1);
         quickSort(arr, pivotIndex + 1, high);
@@ -627,8 +796,8 @@ private static int partition(int[] arr, int low, int high) {
     int pivot = arr[high];
     int i = low - 1;
 
-    for (int j = low; j &lt; high; j++) {
-        if (arr[j] &lt;= pivot) {
+    for (int j = low; j < high; j++) {
+        if (arr[j] <= pivot) {
             i++;
             swap(arr, i, j);
         }
@@ -641,10 +810,13 @@ private static int partition(int[] arr, int low, int high) {
 
           <article class="code-card" id="random-quick-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Randomized Quicksort</h3>
               <span>Random pivot selection</span>
             </div>
-            <pre><code>import java.util.Random;
+            <pre><code class="language-java">import java.util.Random;
 private static final Random RAND = new Random();
 
 public static void randomizedQuickSort(int[] arr) {
@@ -652,7 +824,7 @@ public static void randomizedQuickSort(int[] arr) {
 }
 
 private static void randomizedQuickSort(int[] arr, int low, int high) {
-    if (low &lt; high) {
+    if (low < high) {
         int pivotIndex = randomizedPartition(arr, low, high);
         randomizedQuickSort(arr, low, pivotIndex - 1);
         randomizedQuickSort(arr, pivotIndex + 1, high);
@@ -668,15 +840,18 @@ private static int randomizedPartition(int[] arr, int low, int high) {
 
           <article class="code-card" id="dup-quick-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Quicksort with Duplicates</h3>
               <span>3-way partitioning</span>
             </div>
-            <pre><code>public static void quickSortWithDuplicates(int[] arr) {
+            <pre><code class="language-java">public static void quickSortWithDuplicates(int[] arr) {
     quickSort3Way(arr, 0, arr.length - 1);
 }
 
 private static void quickSort3Way(int[] arr, int low, int high) {
-    if (low &gt;= high) {
+    if (low >= high) {
         return;
     }
 
@@ -685,12 +860,12 @@ private static void quickSort3Way(int[] arr, int low, int high) {
     int i = low + 1;
     int gt = high;
 
-    while (i &lt;= gt) {
-        if (arr[i] &lt; pivot) {
+    while (i <= gt) {
+        if (arr[i] < pivot) {
             swap(arr, lt, i);
             lt++;
             i++;
-        } else if (arr[i] &gt; pivot) {
+        } else if (arr[i] > pivot) {
             swap(arr, i, gt);
             gt--;
         } else {
@@ -705,17 +880,20 @@ private static void quickSort3Way(int[] arr, int low, int high) {
 
           <article class="code-card" id="heap-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Heapsort</h3>
               <span>Max-heap based sorting</span>
             </div>
-            <pre><code>public static void heapSort(int[] arr) {
+            <pre><code class="language-java">public static void heapSort(int[] arr) {
     int n = arr.length;
 
-    for (int i = n / 2 - 1; i &gt;= 0; i--) {
+    for (int i = n / 2 - 1; i >= 0; i--) {
         heapify(arr, n, i);
     }
 
-    for (int i = n - 1; i &gt; 0; i--) {
+    for (int i = n - 1; i > 0; i--) {
         swap(arr, 0, i);
         heapify(arr, i, 0);
     }
@@ -726,11 +904,11 @@ private static void heapify(int[] arr, int heapSize, int root) {
     int left = 2 * root + 1;
     int right = 2 * root + 2;
 
-    if (left &lt; heapSize &amp;&amp; arr[left] &gt; arr[largest]) {
+    if (left < heapSize && arr[left] > arr[largest]) {
         largest = left;
     }
 
-    if (right &lt; heapSize &amp;&amp; arr[right] &gt; arr[largest]) {
+    if (right < heapSize && arr[right] > arr[largest]) {
         largest = right;
     }
 
@@ -743,17 +921,20 @@ private static void heapify(int[] arr, int heapSize, int root) {
 
           <article class="code-card" id="counting-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Counting Sort</h3>
               <span>Stable version for non-negative integers</span>
             </div>
-            <pre><code>public static void countingSort(int[] arr) {
+            <pre><code class="language-java">public static void countingSort(int[] arr) {
     if (arr.length == 0) {
         return;
     }
 
     int max = arr[0];
     for (int num : arr) {
-        if (num &gt; max) {
+        if (num > max) {
             max = num;
         }
     }
@@ -763,12 +944,12 @@ private static void heapify(int[] arr, int heapSize, int root) {
         count[num]++;
     }
 
-    for (int i = 1; i &lt; count.length; i++) {
+    for (int i = 1; i < count.length; i++) {
         count[i] += count[i - 1];
     }
 
     int[] output = new int[arr.length];
-    for (int i = arr.length - 1; i &gt;= 0; i--) {
+    for (int i = arr.length - 1; i >= 0; i--) {
         output[count[arr[i]] - 1] = arr[i];
         count[arr[i]]--;
     }
@@ -779,22 +960,25 @@ private static void heapify(int[] arr, int heapSize, int root) {
 
           <article class="code-card" id="radix-code">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Radix Sort</h3>
               <span>Uses stable counting sort by digit</span>
             </div>
-            <pre><code>public static void radixSort(int[] arr) {
+            <pre><code class="language-java">public static void radixSort(int[] arr) {
     if (arr.length == 0) {
         return;
     }
 
     int max = arr[0];
     for (int num : arr) {
-        if (num &gt; max) {
+        if (num > max) {
             max = num;
         }
     }
 
-    for (int exp = 1; max / exp &gt; 0; exp *= 10) {
+    for (int exp = 1; max / exp > 0; exp *= 10) {
         countingSortByDigit(arr, exp);
     }
 }
@@ -809,11 +993,11 @@ private static void countingSortByDigit(int[] arr, int exp) {
         count[digit]++;
     }
 
-    for (int i = 1; i &lt; 10; i++) {
+    for (int i = 1; i < 10; i++) {
         count[i] += count[i - 1];
     }
 
-    for (int i = n - 1; i &gt;= 0; i--) {
+    for (int i = n - 1; i >= 0; i--) {
         int digit = (arr[i] / exp) % 10;
         output[count[digit] - 1] = arr[i];
         count[digit]--;
@@ -825,10 +1009,13 @@ private static void countingSortByDigit(int[] arr, int exp) {
 
           <article class="code-card">
             <div class="code-card-header">
+              <div class="window-controls">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
               <h3>Shared Utility</h3>
               <span>Used by multiple algorithms</span>
             </div>
-            <pre><code>private static void swap(int[] arr, int i, int j) {
+            <pre><code class="language-java">private static void swap(int[] arr, int i, int j) {
     if (i != j) {
         int temp = arr[i];
         arr[i] = arr[j];
@@ -844,5 +1031,9 @@ private static void countingSortByDigit(int[] arr, int exp) {
       Built as a clean study website for sorting algorithms in Java.
     </footer>
   </div>
+  
+  <!-- Prism.js Core & Java Language Extension -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
 </body>
 </html>
