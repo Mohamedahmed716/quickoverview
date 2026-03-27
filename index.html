@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Algorithms Study Guide</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(17, 24, 39, 0.82);
+      --panel-2: rgba(30, 41, 59, 0.72);
+      --text: #e5eefc;
+      --muted: #9fb0d1;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --border: rgba(148, 163, 184, 0.18);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --code-bg: #0a0f1d;
+      --chip: rgba(96, 165, 250, 0.14);
+      --good: #10b981;
+      --bad: #f87171;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.18), transparent 26%),
+        radial-gradient(circle at top right, rgba(52, 211, 153, 0.12), transparent 22%),
+        linear-gradient(160deg, #07101f 0%, #0b1020 45%, #111827 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 56px 0 32px;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.72));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.22), transparent 62%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--chip);
+      color: #bfdbfe;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.1;
+      margin: 0 0 12px;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 780px;
+      margin: 0 0 24px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .quick-links a {
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 14px;
+      transition: 0.2s ease;
+      font-weight: 600;
+    }
+
+    .quick-links a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(96, 165, 250, 0.45);
+      background: rgba(96, 165, 250, 0.12);
+    }
+
+    .section {
+      margin: 28px 0;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: rgba(15, 23, 42, 0.98);
+      color: #dbeafe;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: rgba(96, 165, 250, 0.06);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .yes { background: rgba(16, 185, 129, 0.14); color: #86efac; }
+    .no { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
+    .maybe { background: rgba(251, 191, 36, 0.14); color: #fde68a; }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .note-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .note-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .note-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .code-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .sidebar h3 {
+      margin: 4px 8px 12px;
+      font-size: 1rem;
+    }
+
+    .sidebar a {
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin: 4px 0;
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .sidebar a:hover {
+      background: rgba(96, 165, 250, 0.08);
+      border-color: rgba(96, 165, 250, 0.2);
+    }
+
+    .code-group {
+      display: grid;
+      gap: 18px;
+    }
+
+    .code-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .code-card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      background: rgba(30, 41, 59, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-card-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .code-card-header span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      background: var(--code-bg);
+      color: #dbeafe;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0 48px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 960px) {
+      .code-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .hero-card, .section {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">Sorting Algorithms • Java • Study Website</div>
+        <h1>Sorting Algorithms Reference</h1>
+        <p class="subtitle">
+          A structured study page with complexity analysis, stability, in-place status, and ready-to-use Java implementations for the main sorting algorithms.
+        </p>
+        <nav class="quick-links">
+          <a href="#overview">Overview Table</a>
+          <a href="#notes">Quick Notes</a>
+          <a href="#codes">Java Codes</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="section" id="overview">
+      <div class="section-header">
+        <div>
+          <h2>Sorting Algorithms Comparison Table</h2>
+          <p>Best, average, worst case, stability, in-place property, and the main idea of each algorithm.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Best</th>
+              <th>Average</th>
+              <th>Worst</th>
+              <th>Stable?</th>
+              <th>In-place?</th>
+              <th>Key Idea</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Insertion Sort</strong></td>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td><span class="pill yes">Yes</span></td>
+              <td><span class="pill yes">Yes</span></td>
+              <td>Build a sorted prefix from left to right and insert each element into its correct position.</td>
+            </tr>
+            <tr>
+              <td><strong>Selection Sort</strong></td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td><span class="pill no">No</span></td>
+              <td><span class="pill yes">Yes</span></td>
+              <td>Repeatedly find the minimum element in the unsorted part and put it in the next correct place.</td>
+            </tr>
+            <tr>
+              <td><strong>Bubble Sort</strong></td>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td><span class="pill yes">Yes</span></td>
+              <td><span class="pill yes">Yes</span></td>
+              <td>Swap adjacent out-of-order elements so large values gradually bubble to the end.</td>
+            </tr>
+            <tr>
+              <td><strong>Merge Sort</strong></td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td><span class="pill yes">Yes</span></td>
+              <td><span class="pill no">No</span></td>
+              <td>Divide the array into halves, sort each half recursively, then merge the sorted halves.</td>
+            </tr>
+            <tr>
+              <td><strong>Quicksort</strong></td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n²)</td>
+              <td><span class="pill no">No</span></td>
+              <td><span class="pill yes">Yes</span></td>
+              <td>Choose a pivot, partition elements around it, then recursively sort the left and right parts.</td>
+            </tr>
+            <tr>
+              <td><strong>Heapsort</strong></td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td><span class="pill no">No</span></td>
+              <td><span class="pill yes">Yes</span></td>
+              <td>Build a max heap, repeatedly move the maximum to the end, then restore the heap property.</td>
+            </tr>
+            <tr>
+              <td><strong>Counting Sort</strong></td>
+              <td>O(n + k)</td>
+              <td>O(n + k)</td>
+              <td>O(n + k)</td>
+              <td><span class="pill yes">Yes</span></td>
+              <td><span class="pill no">No</span></td>
+              <td>Count key frequencies, compute cumulative counts, then place each element directly into output.</td>
+            </tr>
+            <tr>
+              <td><strong>Radix Sort</strong></td>
+              <td>O(d(n + k))</td>
+              <td>O(d(n + k))</td>
+              <td>O(d(n + k))</td>
+              <td><span class="pill maybe">Depends</span></td>
+              <td><span class="pill no">No</span></td>
+              <td>Sort by one digit at a time using a stable inner sorting algorithm, usually from least significant digit to most significant digit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="notes">
+      <div class="section-header">
+        <div>
+          <h2>Quick Study Notes</h2>
+          <p>Fast reminders that help while revising for quizzes and exams.</p>
+        </div>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>Stable sorts</h3>
+          <p>Insertion sort, bubble sort, merge sort, and counting sort are stable in their standard lecture forms.</p>
+        </div>
+        <div class="note-card">
+          <h3>In-place sorts</h3>
+          <p>Insertion, selection, bubble, quicksort, and heapsort are usually considered in-place.</p>
+        </div>
+        <div class="note-card">
+          <h3>Quicksort with duplicates</h3>
+          <p>Use 3-way partitioning to group values smaller than, equal to, and larger than the pivot.</p>
+        </div>
+        <div class="note-card">
+          <h3>Randomized quicksort</h3>
+          <p>Choosing a random pivot helps avoid consistently bad partitions and improves expected performance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="codes">
+      <div class="section-header">
+        <div>
+          <h2>Java Implementations</h2>
+          <p>Organized by algorithm so it is easy to study, copy, and compare.</p>
+        </div>
+      </div>
+
+      <div class="code-layout">
+        <aside class="sidebar">
+          <h3>Jump to code</h3>
+          <a href="#insertion-code">Insertion Sort</a>
+          <a href="#selection-code">Selection Sort</a>
+          <a href="#bubble-code">Bubble Sort</a>
+          <a href="#merge-code">Merge Sort</a>
+          <a href="#quick-code">Quicksort</a>
+          <a href="#random-quick-code">Randomized Quicksort</a>
+          <a href="#dup-quick-code">Quicksort with Duplicates</a>
+          <a href="#heap-code">Heapsort</a>
+          <a href="#counting-code">Counting Sort</a>
+          <a href="#radix-code">Radix Sort</a>
+        </aside>
+
+        <div class="code-group">
+          <article class="code-card" id="insertion-code">
+            <div class="code-card-header">
+              <h3>Insertion Sort</h3>
+              <span>Best for small or nearly sorted arrays</span>
+            </div>
+            <pre><code>public static void insertionSort(int[] arr) {
+    for (int i = 1; i &lt; arr.length; i++) {
+        int key = arr[i];
+        int j = i - 1;
+
+        while (j &gt;= 0 &amp;&amp; arr[j] &gt; key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+
+        arr[j + 1] = key;
+    }
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="selection-code">
+            <div class="code-card-header">
+              <h3>Selection Sort</h3>
+              <span>Simple but always quadratic</span>
+            </div>
+            <pre><code>public static void selectionSort(int[] arr) {
+    int n = arr.length;
+
+    for (int i = 0; i &lt; n - 1; i++) {
+        int minIndex = i;
+
+        for (int j = i + 1; j &lt; n; j++) {
+            if (arr[j] &lt; arr[minIndex]) {
+                minIndex = j;
+            }
+        }
+
+        swap(arr, i, minIndex);
+    }
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="bubble-code">
+            <div class="code-card-header">
+              <h3>Bubble Sort</h3>
+              <span>Uses an early-stop flag for the best case</span>
+            </div>
+            <pre><code>public static void bubbleSort(int[] arr) {
+    int n = arr.length;
+    boolean swapped;
+
+    for (int i = 0; i &lt; n - 1; i++) {
+        swapped = false;
+
+        for (int j = 0; j &lt; n - 1 - i; j++) {
+            if (arr[j] &gt; arr[j + 1]) {
+                swap(arr, j, j + 1);
+                swapped = true;
+            }
+        }
+
+        if (!swapped) {
+            break;
+        }
+    }
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="merge-code">
+            <div class="code-card-header">
+              <h3>Merge Sort</h3>
+              <span>Divide, sort, merge</span>
+            </div>
+            <pre><code>public static void mergeSort(int[] arr) {
+    mergeSort(arr, 0, arr.length - 1);
+}
+
+private static void mergeSort(int[] arr, int left, int right) {
+    if (left &gt;= right) {
+        return;
+    }
+
+    int mid = left + (right - left) / 2;
+    mergeSort(arr, left, mid);
+    mergeSort(arr, mid + 1, right);
+    merge(arr, left, mid, right);
+}
+
+private static void merge(int[] arr, int left, int mid, int right) {
+    int[] temp = new int[right - left + 1];
+    int i = left, j = mid + 1, k = 0;
+
+    while (i &lt;= mid &amp;&amp; j &lt;= right) {
+        if (arr[i] &lt;= arr[j]) {
+            temp[k++] = arr[i++];
+        } else {
+            temp[k++] = arr[j++];
+        }
+    }
+
+    while (i &lt;= mid) {
+        temp[k++] = arr[i++];
+    }
+
+    while (j &lt;= right) {
+        temp[k++] = arr[j++];
+    }
+
+    for (int x = 0; x &lt; temp.length; x++) {
+        arr[left + x] = temp[x];
+    }
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="quick-code">
+            <div class="code-card-header">
+              <h3>Standard Quicksort</h3>
+              <span>Lomuto-style partition</span>
+            </div>
+            <pre><code>public static void quickSort(int[] arr) {
+    quickSort(arr, 0, arr.length - 1);
+}
+
+private static void quickSort(int[] arr, int low, int high) {
+    if (low &lt; high) {
+        int pivotIndex = partition(arr, low, high);
+        quickSort(arr, low, pivotIndex - 1);
+        quickSort(arr, pivotIndex + 1, high);
+    }
+}
+
+private static int partition(int[] arr, int low, int high) {
+    int pivot = arr[high];
+    int i = low - 1;
+
+    for (int j = low; j &lt; high; j++) {
+        if (arr[j] &lt;= pivot) {
+            i++;
+            swap(arr, i, j);
+        }
+    }
+
+    swap(arr, i + 1, high);
+    return i + 1;
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="random-quick-code">
+            <div class="code-card-header">
+              <h3>Randomized Quicksort</h3>
+              <span>Random pivot selection</span>
+            </div>
+            <pre><code>import java.util.Random;
+private static final Random RAND = new Random();
+
+public static void randomizedQuickSort(int[] arr) {
+    randomizedQuickSort(arr, 0, arr.length - 1);
+}
+
+private static void randomizedQuickSort(int[] arr, int low, int high) {
+    if (low &lt; high) {
+        int pivotIndex = randomizedPartition(arr, low, high);
+        randomizedQuickSort(arr, low, pivotIndex - 1);
+        randomizedQuickSort(arr, pivotIndex + 1, high);
+    }
+}
+
+private static int randomizedPartition(int[] arr, int low, int high) {
+    int randomIndex = low + RAND.nextInt(high - low + 1);
+    swap(arr, randomIndex, high);
+    return partition(arr, low, high);
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="dup-quick-code">
+            <div class="code-card-header">
+              <h3>Quicksort with Duplicates</h3>
+              <span>3-way partitioning</span>
+            </div>
+            <pre><code>public static void quickSortWithDuplicates(int[] arr) {
+    quickSort3Way(arr, 0, arr.length - 1);
+}
+
+private static void quickSort3Way(int[] arr, int low, int high) {
+    if (low &gt;= high) {
+        return;
+    }
+
+    int pivot = arr[low];
+    int lt = low;
+    int i = low + 1;
+    int gt = high;
+
+    while (i &lt;= gt) {
+        if (arr[i] &lt; pivot) {
+            swap(arr, lt, i);
+            lt++;
+            i++;
+        } else if (arr[i] &gt; pivot) {
+            swap(arr, i, gt);
+            gt--;
+        } else {
+            i++;
+        }
+    }
+
+    quickSort3Way(arr, low, lt - 1);
+    quickSort3Way(arr, gt + 1, high);
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="heap-code">
+            <div class="code-card-header">
+              <h3>Heapsort</h3>
+              <span>Max-heap based sorting</span>
+            </div>
+            <pre><code>public static void heapSort(int[] arr) {
+    int n = arr.length;
+
+    for (int i = n / 2 - 1; i &gt;= 0; i--) {
+        heapify(arr, n, i);
+    }
+
+    for (int i = n - 1; i &gt; 0; i--) {
+        swap(arr, 0, i);
+        heapify(arr, i, 0);
+    }
+}
+
+private static void heapify(int[] arr, int heapSize, int root) {
+    int largest = root;
+    int left = 2 * root + 1;
+    int right = 2 * root + 2;
+
+    if (left &lt; heapSize &amp;&amp; arr[left] &gt; arr[largest]) {
+        largest = left;
+    }
+
+    if (right &lt; heapSize &amp;&amp; arr[right] &gt; arr[largest]) {
+        largest = right;
+    }
+
+    if (largest != root) {
+        swap(arr, root, largest);
+        heapify(arr, heapSize, largest);
+    }
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="counting-code">
+            <div class="code-card-header">
+              <h3>Counting Sort</h3>
+              <span>Stable version for non-negative integers</span>
+            </div>
+            <pre><code>public static void countingSort(int[] arr) {
+    if (arr.length == 0) {
+        return;
+    }
+
+    int max = arr[0];
+    for (int num : arr) {
+        if (num &gt; max) {
+            max = num;
+        }
+    }
+
+    int[] count = new int[max + 1];
+    for (int num : arr) {
+        count[num]++;
+    }
+
+    for (int i = 1; i &lt; count.length; i++) {
+        count[i] += count[i - 1];
+    }
+
+    int[] output = new int[arr.length];
+    for (int i = arr.length - 1; i &gt;= 0; i--) {
+        output[count[arr[i]] - 1] = arr[i];
+        count[arr[i]]--;
+    }
+
+    System.arraycopy(output, 0, arr, 0, arr.length);
+}</code></pre>
+          </article>
+
+          <article class="code-card" id="radix-code">
+            <div class="code-card-header">
+              <h3>Radix Sort</h3>
+              <span>Uses stable counting sort by digit</span>
+            </div>
+            <pre><code>public static void radixSort(int[] arr) {
+    if (arr.length == 0) {
+        return;
+    }
+
+    int max = arr[0];
+    for (int num : arr) {
+        if (num &gt; max) {
+            max = num;
+        }
+    }
+
+    for (int exp = 1; max / exp &gt; 0; exp *= 10) {
+        countingSortByDigit(arr, exp);
+    }
+}
+
+private static void countingSortByDigit(int[] arr, int exp) {
+    int n = arr.length;
+    int[] output = new int[n];
+    int[] count = new int[10];
+
+    for (int num : arr) {
+        int digit = (num / exp) % 10;
+        count[digit]++;
+    }
+
+    for (int i = 1; i &lt; 10; i++) {
+        count[i] += count[i - 1];
+    }
+
+    for (int i = n - 1; i &gt;= 0; i--) {
+        int digit = (arr[i] / exp) % 10;
+        output[count[digit] - 1] = arr[i];
+        count[digit]--;
+    }
+
+    System.arraycopy(output, 0, arr, 0, n);
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <div class="code-card-header">
+              <h3>Shared Utility</h3>
+              <span>Used by multiple algorithms</span>
+            </div>
+            <pre><code>private static void swap(int[] arr, int i, int j) {
+    if (i != j) {
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+}</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Built as a clean study website for sorting algorithms in Java.
+    </footer>
+  </div>
+</body>
+</html>
